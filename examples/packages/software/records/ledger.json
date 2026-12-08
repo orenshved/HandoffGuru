@@ -1,0 +1,81 @@
+[
+  {
+    "id": "R-count",
+    "kind": "requirement",
+    "title": "Count only accepted rows",
+    "body": "Returned parcels never increment the accepted tally.",
+    "basis": "user-stated",
+    "sources": [
+      "E-spec"
+    ],
+    "status": "approved",
+    "shared": true
+  },
+  {
+    "id": "C-parser",
+    "kind": "component",
+    "title": "CSV parser",
+    "body": "The parser reads one row per line and normalizes final newlines.",
+    "basis": "observed",
+    "sources": [
+      "E-code"
+    ],
+    "status": "recorded"
+  },
+  {
+    "id": "T-edge",
+    "kind": "task",
+    "title": "Verify empty input",
+    "body": "Add the missing empty-ledger check and run the documented test command.",
+    "basis": "user-stated",
+    "sources": [
+      "E-spec"
+    ],
+    "status": "planned",
+    "links": [
+      "R-count",
+      "C-parser"
+    ],
+    "acceptance": "Empty input returns zero."
+  },
+  {
+    "id": "V-base",
+    "kind": "verification",
+    "title": "Baseline example inspected",
+    "body": "One accepted and one returned parcel should produce 1. Execution remains pending.",
+    "basis": "observed",
+    "sources": [
+      "E-spec"
+    ],
+    "status": "planned"
+  },
+  {
+    "id": "P-node",
+    "kind": "dependency",
+    "title": "Node runtime",
+    "body": "Node.js 22 or later runs the local test command.",
+    "basis": "user-stated",
+    "sources": [
+      "E-spec"
+    ],
+    "status": "recorded"
+  },
+  {
+    "id": "A-read",
+    "kind": "capability",
+    "title": "Inspect local files",
+    "body": "Need read access to the source project.",
+    "basis": "observed",
+    "sources": [
+      "E-spec"
+    ],
+    "status": "recorded",
+    "capability": {
+      "operation": "file.read",
+      "implementations": [
+        "local filesystem"
+      ],
+      "fallback": "Attach a reviewed source excerpt."
+    }
+  }
+]

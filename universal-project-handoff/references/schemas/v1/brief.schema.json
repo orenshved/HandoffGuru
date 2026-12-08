@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/universal-project-handoff/v1/brief.schema.json",
+  "type": "object",
+  "properties": {
+    "project": {
+      "$ref": "project.schema.json"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "profile": {
+      "enum": [
+        "session-restart",
+        "cross-model",
+        "cross-harness",
+        "cross-machine",
+        "cross-os",
+        "full-migration",
+        "delegation",
+        "archival",
+        "context-exhaustion",
+        "incremental-sync",
+        "emergency-recovery"
+      ]
+    },
+    "level": {
+      "enum": [
+        "context-only",
+        "incremental",
+        "self-contained"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "record.schema.json"
+      },
+      "maxItems": 2048
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "source.schema.json"
+      },
+      "maxItems": 2048
+    }
+  },
+  "required": [
+    "project",
+    "scope",
+    "records",
+    "sources"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "R-voice",
+    "kind": "requirement",
+    "title": "Use Lior’s first-person present",
+    "body": "The narrator knows only what she can touch, hear or read in the intake room. Keep the Hebrew object label as printed.",
+    "basis": "user-stated",
+    "sources": [
+      "E-editor"
+    ],
+    "status": "approved",
+    "shared": true
+  },
+  {
+    "id": "D-clock",
+    "kind": "decision",
+    "title": "Let the cloth tally carry the timing",
+    "body": "The torn end of the linen is a physical clue. The scene ends before anyone decodes it.",
+    "basis": "user-approved",
+    "sources": [
+      "E-editor",
+      "E-proof"
+    ],
+    "status": "approved",
+    "topic": "clue",
+    "decision": {
+      "when": "Second proof, after line review",
+      "rationale": "Readers need the same evidence as Lior.",
+      "alternatives": [
+        {
+          "option": "Have the bell keeper explain the count",
+          "reason": "It solves the mystery one scene early."
+        }
+      ],
+      "approval": "approved",
+      "implications": "Keep the tally visible and its meaning open.",
+      "reconsider": "The editor moves the reveal to this chapter."
+    }
+  },
+  {
+    "id": "X-bell",
+    "kind": "rejection",
+    "title": "Cut the bell keeper’s explanation",
+    "body": "A previous draft explained the harbor signal aloud. No dialogue or explanation in this beat.",
+    "basis": "user-stated",
+    "sources": [
+      "E-editor"
+    ],
+    "status": "rejected"
+  },
+  {
+    "id": "P-voice",
+    "kind": "preference",
+    "title": "Use concrete sensory verbs",
+    "body": "The editor favors short clauses. Keep action on the page and omit retrospective interpretation.",
+    "basis": "user-stated",
+    "sources": [
+      "E-editor"
+    ],
+    "status": "recorded"
+  },
+  {
+    "id": "T-proof",
+    "kind": "task",
+    "title": "Write the replacement discovery beat",
+    "body": "Deliver 70–100 English words in Lior’s first-person present. She must notice the tally on the linen and see the Hebrew intake label. Use the primary proof card for the exact marks and closing line.",
+    "basis": "user-stated",
+    "sources": [
+      "E-editor",
+      "E-proof"
+    ],
+    "status": "in-progress",
+    "links": [
+      "R-voice",
+      "D-clock",
+      "X-bell",
+      "P-voice"
+    ],
+    "acceptance": "No dialogue, no explanation of the marks. End on the exact standalone sentence from the proof card."
+  },
+  {
+    "id": "G-name",
+    "kind": "gap",
+    "title": "Bell keeper’s name unavailable",
+    "body": "The earlier casting note is inaccessible. The approved scene does not need the name.",
+    "basis": "unknown",
+    "sources": [],
+    "status": "recorded"
+  },
+  {
+    "id": "V-card",
+    "kind": "verification",
+    "title": "Proof card checked",
+    "body": "The second-proof card contains the closing line, label and tally pattern.",
+    "basis": "observed",
+    "sources": [
+      "E-proof"
+    ],
+    "status": "verified"
+  }
+]

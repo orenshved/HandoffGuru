@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/universal-project-handoff/v1/manifest.schema.json",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "const": "1.1"
+    },
+    "project": {
+      "$ref": "project.schema.json"
+    },
+    "packageId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "parentId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lineage": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "maxItems": 256
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "sourceEnvironment": {
+      "$ref": "environment.schema.json"
+    },
+    "profile": {
+      "enum": [
+        "session-restart",
+        "cross-model",
+        "cross-harness",
+        "cross-machine",
+        "cross-os",
+        "full-migration",
+        "delegation",
+        "archival",
+        "context-exhaustion",
+        "incremental-sync",
+        "emergency-recovery"
+      ]
+    },
+    "level": {
+      "enum": [
+        "context-only",
+        "incremental",
+        "self-contained"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "checkpoint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "artifact.schema.json"
+      },
+      "maxItems": 2048
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2048
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+      },
+      "maxItems": 2048
+    },
+    "requiredCapabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+      },
+      "maxItems": 2048
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "limited",
+              "blocked"
+            ]
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 2048
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "dimension",
+          "outcome",
+          "mandatory",
+          "evidence",
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2048
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8192
+      },
+      "maxItems": 2048
+    },
+    "sensitivity": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "public",
+          "internal",
+          "restricted"
+        ]
+      },
+      "maxItems": 2048
+    },
+    "compatibility": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8192
+      },
+      "maxItems": 2048
+    },
+    "entryPoints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 2048
+    },
+    "validation": {
+      "enum": [
+        "READY",
+        "READY_WITH_LIMITATIONS",
+        "BLOCKED"
+      ]
+    },
+    "contextBudget": {
+      "type": "integer",
+      "minimum": 160,
+      "maximum": 32000
+    }
+  },
+  "required": [
+    "formatVersion",
+    "project",
+    "packageId",
+    "parentId",
+    "lineage",
+    "createdAt",
+    "sourceEnvironment",
+    "profile",
+    "level",
+    "scope",
+    "checkpoint",
+    "artifacts",
+    "files",
+    "dependencies",
+    "requiredCapabilities",
+    "coverage",
+    "missing",
+    "sensitivity",
+    "compatibility",
+    "entryPoints",
+    "validation",
+    "contextBudget"
+  ],
+  "additionalProperties": false
+}

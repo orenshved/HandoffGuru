@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/universal-project-handoff/v1/environment.schema.json",
+  "type": "object",
+  "properties": {
+    "adapter": {
+      "enum": [
+        "generic",
+        "codex"
+      ]
+    },
+    "platform": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "node": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "git": {
+      "type": "object",
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "head": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "statusDigest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "staged": {
+          "type": "integer"
+        },
+        "unstaged": {
+          "type": "integer"
+        },
+        "untracked": {
+          "type": "integer"
+        },
+        "stashes": {
+          "type": "integer"
+        },
+        "selectedPaths": {
+          "type":"array","maxItems":2048,
+          "items":{
+            "type":"object","additionalProperties":false,"required":["path","status","index"],
+            "properties":{
+              "path":{"type":"string","minLength":1,"maxLength":220},
+              "status":{"type":"string","minLength":2,"maxLength":2},
+              "index":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[0-7]{6} [0-9a-f]{40,64} [0-3]$"}}
+            }
+          }
+        },
+        "stashObjects": {"type":"array","maxItems":100,"items":{"type":"string","pattern":"^[0-9a-f]{40,64}$"}},
+        "worktreeHeads": {"type":"array","maxItems":100,"items":{"type":"string","pattern":"^[0-9a-f]{40,64}$"}},
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 2048
+        },
+        "remotes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 2048
+        },
+        "worktrees": {
+          "type": "integer"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "branch",
+        "head",
+        "statusDigest",
+        "staged",
+        "unstaged",
+        "untracked",
+        "stashes",
+        "refs",
+        "remotes",
+        "worktrees",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "workspaceChecks": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "status"],
+        "properties": {
+          "sourceId": {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9._-]{0,95}$"},
+          "status": {"enum":["matches","changed","absent","unmeasured"]}
+        }
+      }
+    },
+    "discovered": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 2048
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8192
+      },
+      "maxItems": 2048
+    }
+  },
+  "required": [
+    "adapter",
+    "platform",
+    "node",
+    "git",
+    "discovered",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

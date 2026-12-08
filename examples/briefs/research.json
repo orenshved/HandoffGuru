@@ -1,0 +1,76 @@
+{
+  "project": {
+    "id": "demo.research",
+    "name": "Orchard shade study",
+    "objective": "Evaluate shade and moisture observations in the pilot orchard."
+  },
+  "scope": "Pilot field notes and the missing calibration table.",
+  "records": [
+    {
+      "id": "R-study",
+      "kind": "requirement",
+      "title": "Preserve wet and dry readings separately",
+      "body": "Compare plots within day. Calibration is necessary before quantitative interpretation.",
+      "basis": "user-stated",
+      "sources": [
+        "E-field"
+      ],
+      "status": "recorded"
+    },
+    {
+      "id": "T-method",
+      "kind": "task",
+      "title": "Reconcile the calibration table",
+      "body": "Confirm access with the study custodian and record the instrument offset before comparing plots.",
+      "basis": "user-stated",
+      "sources": [
+        "E-field",
+        "E-cal"
+      ],
+      "status": "blocked",
+      "critical": true
+    },
+    {
+      "id": "A-data",
+      "kind": "capability",
+      "title": "Read calibration metadata",
+      "body": "Need read-only access to the calibration register.",
+      "basis": "user-stated",
+      "sources": [
+        "E-field"
+      ],
+      "status": "recorded",
+      "critical": true,
+      "capability": {
+        "operation": "register.read",
+        "implementations": [
+          "custodian export",
+          "read-only records service"
+        ],
+        "fallback": "Request a reviewed calibration excerpt."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "E-field",
+      "type": "file",
+      "locator": "field.csv",
+      "note": "Pilot readings, original field sheet.",
+      "required": true,
+      "sensitivity": "internal",
+      "clearance": "copy-reviewed",
+      "availability": "accessible"
+    },
+    {
+      "id": "E-cal",
+      "type": "external",
+      "locator": "https://example.org/orchard/calibration",
+      "note": "Illustrative custodian reference. Access requires study permission.",
+      "required": true,
+      "sensitivity": "restricted",
+      "clearance": "reference",
+      "availability": "permission-dependent"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "O-run",
+    "kind": "operation",
+    "title": "Printer submission awaiting receipt",
+    "body": "Coordinator A submitted the job before the connection closed.",
+    "basis": "agent-claim",
+    "sources": [
+      "E-job"
+    ],
+    "status": "pending",
+    "critical": true,
+    "operation": {
+      "operationId": "print.042",
+      "owner": "desk-A",
+      "transfer": "unknown",
+      "consequential": true,
+      "ownership": "source",
+      "verify": "Read the printer receipt register for print.042 and contact desk A before claiming the job.",
+      "idempotency": "Use the existing print.042 reference. The vendor makes no duplicate suppression guarantee."
+    }
+  },
+  {
+    "id": "T-read",
+    "kind": "task",
+    "title": "Reconcile the receipt",
+    "body": "Record the vendor receipt and obtain release from desk A before any retry.",
+    "basis": "user-stated",
+    "sources": [
+      "E-job"
+    ],
+    "status": "planned",
+    "links": [
+      "O-run"
+    ]
+  }
+]

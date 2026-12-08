@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/universal-project-handoff/v1/source.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+    },
+    "type": {
+      "enum": [
+        "file",
+        "external",
+        "citation"
+      ]
+    },
+    "locator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ]
+    },
+    "clearance": {
+      "enum": [
+        "reference",
+        "copy-reviewed"
+      ]
+    },
+    "availability": {
+      "enum": [
+        "accessible",
+        "verified",
+        "permission-dependent",
+        "unavailable",
+        "unverified"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "locator",
+    "note",
+    "required",
+    "sensitivity",
+    "clearance",
+    "availability"
+  ],
+  "additionalProperties": false
+}

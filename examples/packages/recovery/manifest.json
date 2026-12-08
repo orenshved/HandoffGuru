@@ -1,0 +1,233 @@
+{
+  "formatVersion": "1.0",
+  "project": {
+    "id": "demo.recovery",
+    "name": "Harbor oral history",
+    "objective": "Recover the public index for a local oral history collection."
+  },
+  "parentId": null,
+  "lineage": [],
+  "createdAt": "2026-12-08T09:37:37.189Z",
+  "sourceEnvironment": {
+    "adapter": "generic",
+    "platform": "win32",
+    "node": "24.14.0",
+    "git": {
+      "head": "unknown",
+      "branch": "unknown",
+      "statusDigest": "unknown",
+      "staged": -1,
+      "unstaged": -1,
+      "untracked": -1,
+      "stashes": -1,
+      "worktrees": -1,
+      "refs": [],
+      "remotes": [],
+      "detail": "No Git marker at the selected root."
+    },
+    "discovered": [],
+    "limitations": [
+      "Selected project root only. Conversation history, deployment, external accounts and live operations require separately scoped evidence.",
+      "Local marker names establish presence only. Effective permissions, installed versions and service access require destination checks."
+    ]
+  },
+  "profile": "emergency-recovery",
+  "level": "self-contained",
+  "scope": "Only the catalog stub survived.",
+  "artifacts": [
+    {
+      "id": "E-stub",
+      "type": "file",
+      "locator": "catalog.txt",
+      "note": "Surviving public catalog identifiers.",
+      "required": true,
+      "sensitivity": "internal",
+      "clearance": "copy-reviewed",
+      "availability": "verified",
+      "storage": "included",
+      "sha256": "3005cdd9738face73eb44fef8e380010e86d8e1e74e9d68940656ea4d2041847",
+      "bytes": 82
+    }
+  ],
+  "missing": [
+    "G-history · Original interviews and releases are missing. Publication is blocked pending consent."
+  ],
+  "entryPoints": [
+    "START_HERE.md",
+    "COMPACT.md",
+    "WORK.md",
+    "INDEX.md",
+    "TRANSFER_REPORT.md"
+  ],
+  "compatibility": [
+    "UTF-8 Markdown and JSON",
+    "SHA-256",
+    "Reader 1.x with support for the declared format version"
+  ],
+  "coverage": [
+    {
+      "dimension": "project identity",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "demo.recovery"
+      ],
+      "detail": "Only the catalog stub survived."
+    },
+    {
+      "dimension": "observed project state",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "E-stub"
+      ],
+      "detail": "Selected file digests and repository observations define the checkpoint. Recheck live services separately."
+    },
+    {
+      "dimension": "requirements",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "decisions and rationale",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "user intent",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "work in progress",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "T-inventory"
+      ],
+      "detail": "Records available. Inspect their basis and status."
+    },
+    {
+      "dimension": "environment reproducibility",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "verification",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "capability portability",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "artifact completeness",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [],
+      "detail": "Selected material accounted for."
+    },
+    {
+      "dimension": "provenance",
+      "outcome": "limited",
+      "mandatory": true,
+      "evidence": [
+        "G-history"
+      ],
+      "detail": "Check source locators and distinguish observation from inference."
+    },
+    {
+      "dimension": "discrepancies",
+      "outcome": "blocked",
+      "mandatory": true,
+      "evidence": [
+        "G-history"
+      ],
+      "detail": "Open gap records. Check their impact on the next task."
+    },
+    {
+      "dimension": "operation ownership",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [],
+      "detail": "Reconcile operation ID and present owner before any consequential retry."
+    },
+    {
+      "dimension": "context efficiency",
+      "outcome": "pass",
+      "mandatory": false,
+      "evidence": [
+        "COMPACT.md"
+      ],
+      "detail": "Compact view has an estimated budget and a route to deeper evidence."
+    },
+    {
+      "dimension": "security and integrity",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "manifest.json"
+      ],
+      "detail": "Schema, file inventory, safety checks and SHA-256 are required at validation."
+    }
+  ],
+  "dependencies": [],
+  "requiredCapabilities": [],
+  "sensitivity": [
+    "internal"
+  ],
+  "validation": "BLOCKED",
+  "checkpoint": "ea3f3e6c60853239e04170d6fbc47af80b37ceadc18e2e59c50140cd76dfafb0",
+  "files": [
+    {
+      "path": "COMPACT.md",
+      "sha256": "a208de9bf426eea6b01bb435274677512dd4ca9243cc88259500027d9e7cca7f",
+      "bytes": 556
+    },
+    {
+      "path": "INDEX.md",
+      "sha256": "03018bed46747a63e5b0b7c3df0b40935001e1df0757f9e07828cf6e3cced631",
+      "bytes": 728
+    },
+    {
+      "path": "START_HERE.md",
+      "sha256": "b4c7b81ab290538f09f4f1b40681ad60edcad602b1865f73ba6fb8639d7cf990",
+      "bytes": 1602
+    },
+    {
+      "path": "TRANSFER_REPORT.md",
+      "sha256": "4766f321f0f53955cb44dbc92cf569029c939cd121aac69c54f9f8feaa64c7c4",
+      "bytes": 2598
+    },
+    {
+      "path": "WORK.md",
+      "sha256": "c22e38f3cdf3919e8f9bb9034a3e1a893fc1408e1919d236fae6adbb603acbe0",
+      "bytes": 620
+    },
+    {
+      "path": "artifacts/E-stub/catalog.txt",
+      "sha256": "3005cdd9738face73eb44fef8e380010e86d8e1e74e9d68940656ea4d2041847",
+      "bytes": 82
+    },
+    {
+      "path": "records/ledger.json",
+      "sha256": "dea7ca69e1c50c0026e218c372cf064abd5f6ed91d27cd71e37eafe05d5297f7",
+      "bytes": 593
+    }
+  ],
+  "packageId": "dffaae34db979c5567b5684b6430ba337e3841a5d3c7b63715488b62e06fea87"
+}

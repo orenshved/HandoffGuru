@@ -1,0 +1,43 @@
+[
+  {
+    "id": "D-color",
+    "kind": "decision",
+    "title": "Approve the amber route marker",
+    "body": "Use the supplied two-block palette in every route proof.",
+    "basis": "user-approved",
+    "sources": [
+      "E-art",
+      "E-palette"
+    ],
+    "status": "approved",
+    "decision": {
+      "when": "Review 2",
+      "rationale": "Amber remains legible beside the dark water band.",
+      "alternatives": [
+        {
+          "option": "Cyan route marker",
+          "reason": "Testers read cyan as water."
+        }
+      ],
+      "approval": "approved",
+      "implications": "Retain the original palette artifact.",
+      "reconsider": "A new night-visibility proof fails."
+    }
+  },
+  {
+    "id": "T-proof",
+    "kind": "task",
+    "title": "Proof the accessible legend",
+    "body": "Draft a shape-coded route legend using the approved palette.",
+    "basis": "user-stated",
+    "sources": [
+      "E-art",
+      "E-palette"
+    ],
+    "status": "planned",
+    "links": [
+      "D-color"
+    ],
+    "acceptance": "Route identity survives grayscale."
+  }
+]

@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/universal-project-handoff/v1/record.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+    },
+    "kind": {
+      "enum": [
+        "requirement",
+        "preference",
+        "decision",
+        "rejection",
+        "task",
+        "operation",
+        "capability",
+        "dependency",
+        "component",
+        "verification",
+        "gap",
+        "risk",
+        "conflict",
+        "feedback",
+        "context",
+        "creative"
+      ]
+    },
+    "sensitivity": {"enum":["public","internal","restricted"]},
+    "topic": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "in-progress",
+        "implemented",
+        "verified",
+        "approved",
+        "rejected",
+        "pending",
+        "blocked",
+        "unknown",
+        "completed",
+        "recorded",
+        "superseded"
+      ]
+    },
+    "basis": {
+      "enum": [
+        "observed",
+        "user-stated",
+        "user-approved",
+        "tool-verified",
+        "agent-claim",
+        "inferred",
+        "unverified",
+        "contradictory",
+        "superseded",
+        "unknown"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+      },
+      "maxItems": 2048
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+      },
+      "maxItems": 2048
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+      },
+      "maxItems": 2048
+    },
+    "critical": {
+      "type": "boolean"
+    },
+    "shared": {
+      "type": "boolean"
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "option": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "option",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 2048
+        },
+        "approval": {
+          "enum": [
+            "approved",
+            "declined",
+            "pending",
+            "unknown",
+            "not-required"
+          ]
+        },
+        "implications": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "reconsider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "when",
+        "rationale",
+        "alternatives",
+        "approval",
+        "implications",
+        "reconsider"
+      ],
+      "additionalProperties": false
+    },
+    "operation": {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,95}$"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "transfer": {
+          "enum": [
+            "resumable",
+            "restartable",
+            "completed",
+            "unknown",
+            "non-transferable"
+          ]
+        },
+        "consequential": {
+          "type": "boolean"
+        },
+        "verify": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "ownership": {
+          "enum": [
+            "source",
+            "released",
+            "unknown"
+          ]
+        },
+        "idempotency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "operationId",
+        "owner",
+        "transfer",
+        "consequential",
+        "verify",
+        "ownership",
+        "idempotency"
+      ],
+      "additionalProperties": false
+    },
+    "capability": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "implementations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 2048
+        },
+        "fallback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "operation",
+        "implementations",
+        "fallback"
+      ],
+      "additionalProperties": false
+    },
+    "acceptance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "body",
+    "status",
+    "basis",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "decision"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "decision"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "operation"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "operation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "capability"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "capability"
+        ]
+      }
+    }
+  ]
+}

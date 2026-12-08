@@ -1,0 +1,26 @@
+[
+  {
+    "id": "G-history",
+    "kind": "gap",
+    "title": "Consent and interview history unavailable",
+    "body": "Original interviews and releases are missing. Publication is blocked pending consent.",
+    "basis": "unknown",
+    "sources": [],
+    "status": "blocked",
+    "critical": true
+  },
+  {
+    "id": "T-inventory",
+    "kind": "task",
+    "title": "Inventory remaining stubs",
+    "body": "List catalog identifiers. Keep publication on hold.",
+    "basis": "observed",
+    "sources": [
+      "E-stub"
+    ],
+    "status": "planned",
+    "links": [
+      "G-history"
+    ]
+  }
+]

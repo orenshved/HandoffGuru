@@ -1,0 +1,2 @@
+Desk A reported submitting print.042, then lost the connection. No receipt available. Desk B may reconcile the register, but must not resubmit or take ownership before A releases the job.
+

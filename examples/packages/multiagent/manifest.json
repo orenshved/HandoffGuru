@@ -1,0 +1,232 @@
+{
+  "formatVersion": "1.1",
+  "project": {
+    "id": "demo.multiagent",
+    "name": "Two desks, one print run",
+    "objective": "Prepare a single approved print run."
+  },
+  "parentId": null,
+  "lineage": [],
+  "createdAt": "2026-12-08T09:37:37.156Z",
+  "sourceEnvironment": {
+    "adapter": "generic",
+    "platform": "win32",
+    "node": "24.14.0",
+    "git": {
+      "head": "unknown",
+      "branch": "unknown",
+      "statusDigest": "unknown",
+      "staged": -1,
+      "unstaged": -1,
+      "untracked": -1,
+      "stashes": -1,
+      "worktrees": -1,
+      "refs": [],
+      "remotes": [],
+      "detail": "No Git marker at the selected root."
+    },
+    "discovered": [],
+    "limitations": [
+      "Selected project root only. Conversation history, deployment, external accounts and live operations require separately scoped evidence.",
+      "Local marker names establish presence only. Effective permissions, installed versions and service access require destination checks."
+    ]
+  },
+  "profile": "session-restart",
+  "level": "self-contained",
+  "scope": "Two coordinators share a printer account.",
+  "artifacts": [
+    {
+      "id": "E-job",
+      "type": "file",
+      "locator": "desk-log.txt",
+      "note": "Handover log for job 042.",
+      "required": true,
+      "sensitivity": "internal",
+      "clearance": "copy-reviewed",
+      "availability": "verified",
+      "storage": "included",
+      "sha256": "0ad57aae4dbaf7adcc610a4c3cb5a16f9557428d58a1b937966b4bdd9cb4e5df",
+      "bytes": 189
+    }
+  ],
+  "missing": [],
+  "entryPoints": [
+    "START_HERE.md",
+    "COMPACT.md",
+    "WORK.md",
+    "INDEX.md",
+    "TRANSFER_REPORT.md"
+  ],
+  "compatibility": [
+    "UTF-8 Markdown and JSON",
+    "SHA-256",
+    "Reader 1.x with support for the declared format version"
+  ],
+  "contextBudget": 900,
+  "coverage": [
+    {
+      "dimension": "project identity",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "demo.multiagent"
+      ],
+      "detail": "Two coordinators share a printer account."
+    },
+    {
+      "dimension": "observed project state",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "E-job"
+      ],
+      "detail": "Selected file digests and repository observations define the checkpoint. Recheck live services separately."
+    },
+    {
+      "dimension": "requirements",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "decisions and rationale",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "user intent",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "work in progress",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "T-read"
+      ],
+      "detail": "Records available. Inspect their basis and status."
+    },
+    {
+      "dimension": "environment reproducibility",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "verification",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "capability portability",
+      "outcome": "limited",
+      "mandatory": false,
+      "evidence": [],
+      "detail": "No applicable evidence recorded. Confirm relevance."
+    },
+    {
+      "dimension": "artifact completeness",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [],
+      "detail": "Selected material accounted for."
+    },
+    {
+      "dimension": "provenance",
+      "outcome": "limited",
+      "mandatory": true,
+      "evidence": [
+        "O-run"
+      ],
+      "detail": "Check source locators and distinguish observation from inference."
+    },
+    {
+      "dimension": "discrepancies",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [],
+      "detail": "No unresolved discrepancy recorded."
+    },
+    {
+      "dimension": "operation ownership",
+      "outcome": "blocked",
+      "mandatory": true,
+      "evidence": [
+        "O-run"
+      ],
+      "detail": "Reconcile operation ID and present owner before any consequential retry."
+    },
+    {
+      "dimension": "context efficiency",
+      "outcome": "pass",
+      "mandatory": false,
+      "evidence": [
+        "COMPACT.md"
+      ],
+      "detail": "Compact view has an estimated budget and a route to deeper evidence."
+    },
+    {
+      "dimension": "security and integrity",
+      "outcome": "pass",
+      "mandatory": true,
+      "evidence": [
+        "manifest.json"
+      ],
+      "detail": "Schema, file inventory, safety checks and SHA-256 are required at validation."
+    }
+  ],
+  "dependencies": [],
+  "requiredCapabilities": [],
+  "sensitivity": [
+    "internal"
+  ],
+  "validation": "BLOCKED",
+  "checkpoint": "ab28b0374acf2b47b07fcb231da2f839a3da629c83e3607499e59214d097640b",
+  "files": [
+    {
+      "path": "COMPACT.md",
+      "sha256": "69d8170e6867b25cc5556441c9c308c60c3b4be3d6bf41d7f500d80308f7638f",
+      "bytes": 625
+    },
+    {
+      "path": "INDEX.md",
+      "sha256": "dce82678b81ea0c876b9bc414aba99782b17ba806d4565102dc61d696026ebc9",
+      "bytes": 1029
+    },
+    {
+      "path": "START_HERE.md",
+      "sha256": "ae5233504a8d5eecc918908c9ebdd75682989ae458b363f0ab935b55d5d33460",
+      "bytes": 1604
+    },
+    {
+      "path": "TRANSFER_REPORT.md",
+      "sha256": "51bb11b1ceb2162297ca4338b94b6311c4e330837a7555be6f517940169c0c0b",
+      "bytes": 2559
+    },
+    {
+      "path": "WORK.md",
+      "sha256": "00adffc41b384d1397a80d9a54214f0ecb88320f27aff61f821ac890f75950c0",
+      "bytes": 944
+    },
+    {
+      "path": "artifacts/E-job/desk-log.txt",
+      "sha256": "0ad57aae4dbaf7adcc610a4c3cb5a16f9557428d58a1b937966b4bdd9cb4e5df",
+      "bytes": 189
+    },
+    {
+      "path": "records/ledger.json",
+      "sha256": "980a5a992428846c1bf6d81265945d9454b101870326e66ce8bf3856c42a051e",
+      "bytes": 997
+    }
+  ],
+  "packageId": "d0126f29f90b891bb7fb5e636290d13a9c3b021be1a476ba8a9500920ec97e5a"
+}
