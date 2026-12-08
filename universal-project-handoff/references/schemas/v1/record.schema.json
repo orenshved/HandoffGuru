@@ -54,6 +54,7 @@
         "blocked",
         "unknown",
         "completed",
+        "resolved",
         "recorded",
         "superseded"
       ]

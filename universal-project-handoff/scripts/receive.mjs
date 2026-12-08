@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { need, sha, canonical } from './schema.mjs';
 import { bounded, safeExisting } from './safety.mjs';
-import { active, latestFiles, topics, verdict } from './model.mjs';
-import { discover, available } from './adapters.mjs';
+import { active, closedIssue, latestFiles, topics, verdict } from './model.mjs';
+import { discover, available, packageOnlyAdvance } from './adapters.mjs';
 import { loadBases, parentBinding, payload, readPackage } from './package.mjs';
 
 export async function receive(opt) {
@@ -13,7 +13,11 @@ export async function receive(opt) {
   const checks=m.coverage.filter(c=>c.dimension!=='artifact completeness');
   const add=(dimension,outcome,mandatory,evidence,detail)=>checks.push({dimension,outcome,mandatory,evidence,detail});
   const root=opt.project?await safeExisting(opt.project,true):null;
-  const env=root?await discover(root,opt.adapter??'generic',opt.gitReviewed,false,[...latestFiles(m.artifacts).keys()]):null;
+  const packageFiles=new Set();
+  if(root && m.packageDirectory && path.relative(path.join(root,m.packageDirectory),pkg.root)==='') {
+    for(const name of [...pkg.files.keys(),'manifest.json']) packageFiles.add(m.packageDirectory+'/'+name);
+  }
+  const env=root?await discover(root,opt.adapter??'generic',opt.gitReviewed,false,[...latestFiles(m.artifacts).keys()],packageFiles):null;
   const caps=available(env,opt.cap);
   const referenced=new Set(records.flatMap(r=>r.sources)), liveSources=new Set(current.flatMap(r=>r.sources));
   const latest=latestFiles(m.artifacts);
@@ -62,10 +66,14 @@ export async function receive(opt) {
   const sourceGit=m.sourceEnvironment.git;
   if(root && (sourceGit.head!=='unknown' || sourceGit.statusDigest!=='unknown')) {
     const dest=env.git, mismatches=[];
-    for(const k of ['head','branch','statusDigest']) if(dest[k]!=='unknown' && sourceGit[k]!=='unknown' && sourceGit[k]!==dest[k]) mismatches.push(k);
+    const advanced=sourceGit.head!==dest.head && await packageOnlyAdvance(root,sourceGit.head,dest.head,packageFiles);
+    for(const k of ['head','branch','statusDigest']) {
+      if(k==='head' && advanced) continue;
+      if(dest[k]!=='unknown' && sourceGit[k]!=='unknown' && sourceGit[k]!==dest[k]) mismatches.push(k);
+    }
     if(sourceGit.selectedPaths && dest.selectedPaths && canonical(sourceGit.selectedPaths)!==canonical(dest.selectedPaths)) mismatches.push('selected index entries');
     add('repository checkpoint',mismatches.length?'blocked':dest.head==='unknown'||(sourceGit.statusDigest!=='unknown' && dest.statusDigest==='unknown')?'limited':'pass',true,[m.checkpoint],
-      mismatches.length?'Destination differs in '+mismatches.join(', ')+'. Preserve both states and reconcile.':dest.detail);
+      mismatches.length?'Destination differs in '+mismatches.join(', ')+'. Preserve both states and reconcile.':advanced?'HEAD advanced from '+sourceGit.head+' to '+dest.head+'. Only validated handoff files differ between those Git trees.':dest.detail);
   } else if(!root) add('receiving workspace','limited',false,[],'Package-only review. Live workspace was not compared.');
   const readiness=verdict(checks);
   const byId=new Map(records.map(r=>[r.id,r])),liveIds=new Set(current.map(r=>r.id));
@@ -117,5 +125,5 @@ export async function compare(left,right) {
     changedIds,conflicts,regressions,statusRegressions,removed,added:added.map(r=>r.id),newDecisions:added.filter(r=>r.kind==='decision').map(r=>r.id),
     repositoryChanges:['head','branch','statusDigest','staged','unstaged','untracked','stashes','worktrees'].filter(k=>a.m.sourceEnvironment.git[k]!==b.m.sourceEnvironment.git[k]).map(k=>({field:k,from:a.m.sourceEnvironment.git[k],to:b.m.sourceEnvironment.git[k]})),
     changedArtifacts,removedArtifacts:[...art.keys()].filter(id=>!b.m.artifacts.some(s=>s.id===id)),checkpointChanged:a.m.checkpoint!==b.m.checkpoint,
-    unresolved:active(b.records).filter(r=>['gap','conflict','risk'].includes(r.kind)||['pending','blocked'].includes(r.status)).map(r=>r.id)};
+    unresolved:active(b.records).filter(r=>['gap','conflict','risk'].includes(r.kind) && !closedIssue(r)||['pending','blocked'].includes(r.status)).map(r=>r.id)};
 }

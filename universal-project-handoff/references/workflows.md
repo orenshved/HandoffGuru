@@ -61,6 +61,20 @@ For a decision include `decision.when`, `rationale`, `alternatives` containing o
 
 ## Validate, publish and update
 
+### Keep the handoff in the same repository
+
+From the project root, use a fresh package directory and a reviewed brief outside the repository. For a trusted Git checkout, these commands capture and compare Git state as well as selected file hashes.
+
+```powershell
+$cli = Join-Path $HOME '.agents/skills/universal-project-handoff/scripts/handoff.mjs'
+node $cli export --project . --brief ../reviewed-brief.json --out handoff --level context-only --git-reviewed
+node $cli import --project . --package handoff --git-reviewed
+```
+
+The project stays in place. The package contains the records, checksums and reading guides. At export, a hashed required file referenced in the workspace awaits a destination check. At import, a matching workspace file satisfies that check. A missing or changed required file blocks resumption. If a merge has already been settled, keep `kind: conflict`, use `status: resolved`, and link a source recording the outcome. Dry runs list blocking checks and the affected record or source IDs.
+
+Git can track the generated directory as it is. Its own `.gitattributes` preserves the package bytes on checkout. Import recognizes a later descendant HEAD when the two commit trees differ only in validated package files at the recorded location. Other file, branch, index and working-tree differences are still checked. Preserve a published package and choose a sibling directory for the next checkpoint.
+
 Set `$cli` to the trusted script. All paths below are examples.
 
 ```powershell

@@ -28,7 +28,7 @@ for brief in briefs:
     validate("brief", json.loads(brief.read_bytes()))
 for folder in packages:
     manifest = json.loads((folder / "manifest.json").read_bytes())
-    schema_name = {"1.0": "manifest-1.0", "1.1": "manifest"}[manifest["formatVersion"]]
+    schema_name = {"1.0": "manifest-1.0", "1.1": "manifest", "1.2": "manifest"}[manifest["formatVersion"]]
     validate(schema_name, manifest)
     validate("ledger", json.loads((folder / "records/ledger.json").read_bytes()))
 print(f"Validated {len(schemas)} schemas, {len(briefs)} briefs, "

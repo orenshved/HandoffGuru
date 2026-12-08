@@ -1,6 +1,6 @@
-# Portable Project Handoff format 1.1
+# Portable Project Handoff format 1.2
 
-A package is a UTF-8 directory with a single manifest. It is readable with an ordinary text viewer. SHA-256 covers exact bytes, including line endings. Preserve files in binary mode during transport. Do not check a sealed package into a repository that converts its line endings.
+A package is a UTF-8 directory with a single manifest. It is readable with an ordinary text viewer. SHA-256 covers exact bytes, including line endings. Format 1.2 seals a fixed package-local `.gitattributes` rule for all descendants so Git preserves these bytes on checkout. The source project keeps its own checkout policy.
 
 | Layer | Entry | Purpose |
 | --- | --- | --- |
@@ -29,13 +29,13 @@ A child records its immediate parent ID and ordered ancestor IDs. The full seman
 
 Context-only exports carry metadata and references. Incremental children reference unchanged payloads through the immediate parent and include newly selected copies. Supply all needed ancestors to import. Self-contained children materialize available authorized bytes. A missing required artifact or capability can still block the requested transfer. Materialize a thin chain with UPDATE and `--level self-contained`; supply the parent and needed bases. A new full checkpoint is transport compaction. Canonical decisions, provenance and superseded records remain in the ledger. Active Markdown views omit superseded entries from the immediate work queue. The historical index retains them.
 
-Writers emit 1.1. Readers accept precisely 1.0 and 1.1. The [1.0 manifest](schemas/v1/manifest-1.0.schema.json) uses a fixed compact budget of 900. In 1.1 the stored contextBudget is required. Migrate by validating the original, creating a child with the same project ID and emitting the current schema. Preserve original bytes and parent identity. For a new major format, ship a separate schema, reader and explicit tested migration before accepting it. Keep historical rendering and checks available when changing their semantics. Unknown versions produce INVALID.
+Writers emit 1.2. Readers also accept 1.0 and 1.1 and verify their original assessments and views. The [1.0 manifest](schemas/v1/manifest-1.0.schema.json) uses a fixed compact budget of 900. From 1.1 the stored contextBudget is required. The optional 1.2 packageDirectory field records the package location relative to the project root. An in-project package uses that location for Git comparison only when the checked package actually occupies it. Migrate by validating the original and creating a child with the same project ID. Unknown versions produce INVALID.
 
 ## Validation, budgets and portability
 
 The validator checks schema constraints, ID uniqueness, local references, earlier supersession targets, contradictory live heads, derived Markdown, package membership and payload hashes. Critical gaps or unresolved discrepancies dominate the verdict. READY_WITH_LIMITATIONS identifies noncritical gaps or checks that require the receiving environment. A blocked package can preserve important records. INVALID means structural, security or integrity checks failed. Review the evidence and reason for each assessment. No aggregate percentage is computed.
 
-Use forward slashes, NFC filenames and unique paths across case-insensitive filesystems. The portable subset excludes hidden names, dot segments, reserved devices, controls, absolute paths and Windows-specific separators or streams. Relative paths may contain ordinary Hebrew and other Unicode letters. Normalize names deliberately at the source, keeping a source citation when a rename is required.
+Use forward slashes, NFC filenames and unique paths across case-insensitive filesystems. Portable payload paths exclude hidden names, dot segments, reserved devices, controls, absolute paths and Windows-specific separators or streams. The fixed root `.gitattributes` is a format-owned exception. A project file locator may start with `.ai/`, `.claude/`, `.agents/`, or `.codex/` for explicitly selected project material. Reviewed Markdown and plain text there can be copied, and ordinary configuration can be referenced by hash. Private harness stores and sensitive files remain excluded. Relative paths may contain ordinary Hebrew and other Unicode letters.
 
 Limits are 8 MiB per copied file, 2 MiB per JSON manifest, brief or ledger, 48 MiB of package content, 512 entries including directories and depth 12. A portable path is at most 220 UTF-16 code units. A receiver can supply 16 ancestors with up to 96 MiB of combined inventoried payload. Larger projects can use smaller delegated packages and independently permissioned references. The compact view budgets roughly four UTF-16 code units per estimated token, from 160 to 32,000. Actual model tokenization varies substantially with language and content. The compact view states how many full records fit.
 

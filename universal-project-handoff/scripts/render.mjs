@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { active } from './model.mjs';
+import { active, verifiedReference } from './model.mjs';
 import { inertSource } from './safety.mjs';
 
 export const payloadPath = s => 'artifacts/' + s.id + '/' + path.posix.basename(s.locator) + (inertSource(s.locator)?'.txt':'');
@@ -57,6 +57,7 @@ export function render(m,records) {
   const report='# Transfer report\n\n'+sections([
     ['Readiness',m.validation],['Captured',esc(m.scope)+'\n\n'+records.length+' canonical records and '+m.artifacts.length+' selected sources.'],
     ['Verified',lines(m.artifacts.filter(s=>s.sha256).map(s=>esc(s.id)+' · SHA-256 '+s.sha256).concat(current.filter(r=>r.basis==='tool-verified').map(r=>esc(r.id)+' · source-attributed verification')))],
+    ...(m.formatVersion==='1.2' && m.artifacts.some(verifiedReference)?[['Files referenced in the project',lines(m.artifacts.filter(verifiedReference).map(s=>esc(s.id+' · '+s.locator+' · '+(s.required?'required':'optional')+' · verify at import')))]]:[]),
     ['Inferred or reported',lines(current.filter(r=>['agent-claim','inferred','unverified','unknown'].includes(r.basis)).map(r=>esc(r.id+' · '+r.body)))],
     ['Omitted, inaccessible or unsafe to transfer',lines([...m.missing,...m.sourceEnvironment.limitations].map(esc))],
     ['Reconnect or confirm',lines(current.filter(r=>['operation','dependency','capability'].includes(r.kind)).map(r=>esc(r.id+' · '+(r.operation?.verify??r.capability?.fallback??r.body))))],

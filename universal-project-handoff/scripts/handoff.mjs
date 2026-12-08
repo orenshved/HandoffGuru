@@ -6,7 +6,7 @@ import { discover } from './adapters.mjs';
 import { compact } from './render.mjs';
 import { need, json } from './schema.mjs';
 
-const usage = `Universal Project Handoff
+const usage = `Universal Project Handoff (writes format 1.2)
   discover --project DIR [--adapter generic|codex] [--git-reviewed]
   export|checkpoint|update|delegate --project DIR --brief FILE --out NEW_DIR
     [--parent DIR] [--base DIR ...] [--task ID] [--profile NAME]

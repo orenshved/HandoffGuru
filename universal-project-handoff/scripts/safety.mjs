@@ -11,6 +11,17 @@ export function portable(value) {
   return value;
 }
 export const pathKey = s => s.normalize('NFKC').toUpperCase();
+// Only explicitly selected project guidance can cross these dot-directory boundaries.
+export function sourcePath(value) {
+  if (!/^\.(?:ai|claude|agents|codex)\//u.test(value)) return portable(value);
+  need(value.length<=220,'unsafe_path','Source locator exceeds the portable path limit.');
+  portable(value.slice(1));
+  need(!/(?:^|\/)(?:projects|worktrees|history|sessions?|transcripts?|logs?|private|auth|settings\.local)(?:[./_-]|$)/iu.test(value),'sensitive_file','Select project guidance. Private harness state requires a neutral citation.');
+  return value;
+}
+export const attributesName = '.gitattributes';
+export const attributesBytes = Buffer.from('* -text -filter -ident !working-tree-encoding\n');
+export const packagePath = value => value===attributesName ? value : portable(value);
 export function within(root,p) {
   const rel = path.relative(root,p);
   return !rel || (!path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep));
@@ -73,7 +84,7 @@ export async function tree(root) {
   const result = [], seen = new Set();
   async function walk(dir, prefix) {
     for await (const item of await opendir(dir)) {
-      const rel = portable(prefix + item.name), key = pathKey(rel);
+      const rel = packagePath(prefix + item.name), key = pathKey(rel);
       need(!seen.has(key) && seen.size < limits.files,'package_limit','Duplicate portable name or package entry limit exceeded.');
       seen.add(key);
       need(!item.isSymbolicLink(),'unsafe_link','A package contains a link.');
@@ -131,8 +142,11 @@ export function inspectSource(s) {
   screen(s.locator);
   need(s.clearance === 'reference' || s.type === 'file','unsafe_clearance','Copy clearance applies only to a project file.');
   if (s.type === 'file') {
-    portable(s.locator);
+    sourcePath(s.locator);
     need(!/(?:^|\/)(?:credentials?|secrets?|id_rsa|id_ed25519|cookies?|database)(?:[./_-]|$)|\.(?:env|pem|key|p12|pfx|sqlite3?|db|sql|dump|bak|kdbx)$/iu.test(s.locator),'sensitive_file','Use a sanitized reference or configuration template.');
+    if(s.locator.startsWith('.') && s.clearance==='copy-reviewed') {
+      need(/\.(?:md|txt)$/iu.test(s.locator),'unsafe_clearance','Copy reviewed text guidance from agent directories. Use a file reference for configuration.');
+    }
   } else if (s.type === 'external') external(s.locator);
 }
 const sourceExtensions=new Set(['.js','.mjs','.cjs','.ts','.tsx','.jsx','.py','.c','.cpp','.h','.hpp','.rs','.go','.cs','.gd','.gdshader']);

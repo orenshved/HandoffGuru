@@ -4,7 +4,7 @@
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Node integration suite | 33 passed, zero skipped | All seven modes from a copied installation, six domain fixtures, all four readiness outcomes, updates, lineage and failure cases |
+| Node integration suite | 36 passed, zero skipped | All seven modes, six domain fixtures, in-repository publication and fresh CRLF checkout, resolved and unresolved conflicts, lineage and failure cases |
 | Agent Skill structure | Passed the bundled skill-creator validator | Naming, frontmatter and scaffold checks |
 | Schema interoperability | All 9 schemas and the six briefs, manifests and ledgers checked against an independent Draft 2020-12 implementation | Offline Python jsonschema with local resolution |
 | Independent export | A fresh Codex agent used the installed instructions, the art note and the palette. Both originals matched SHA-256 and the PNG opened locally. | Package-only import allowed the grayscale proof to proceed with the historical feedback gap recorded. |
@@ -62,7 +62,7 @@ Gemma's package response identified the rejected explanation, used first-person 
 | Standard Markdown/JSON viewer | Receiver completed the manuscript task using file reads alone | Actual browser UI upload limits and render behavior |
 | Claude Code, Cursor, Gemini CLI, ChatGPT browser and other frameworks | Documented generic text workflow, with no harness API dependency | Native discovery, permissions, runtime and live UI behavior in each product |
 | Linux and macOS | Portable paths, Node built-ins and naming constraints exercised on Windows | Native filesystem runs. No Linux Docker daemon was available during verification. |
-| Format versions | Frozen 1.0 recovery fixture validated and migrated to 1.1, preserving its original identity | 1.0 is a compatibility fixture. Future versions require explicit readers. |
+| Format versions | Frozen 1.0 and 1.1 packages validated. The 1.0 recovery fixture migrated to 1.2 with its original parent identity. | New exports use 1.2. |
 
 ## Requirement review and changes made during testing
 

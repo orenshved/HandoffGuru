@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { lstat, mkdir, mkdtemp, writeFile, rm, rename, rmdir } from 'node:fs/promises';
 import { need, validate, json, sha, canonical, fingerprint } from './schema.mjs';
-import { safeExisting, bounded, limits, parse, tree, within, portable, pathKey, inspectPayload, inspectSource, redacted, screen, utf8, external } from './safety.mjs';
-import { active, append, assess, checkGraph, latestFiles, scoped, selectProfile, verdict } from './model.mjs';
+import { safeExisting, bounded, limits, parse, tree, within, portable, packagePath, sourcePath, attributesName, attributesBytes, pathKey, inspectPayload, inspectSource, redacted, screen, utf8, external } from './safety.mjs';
+import { active, append, assess, checkGraph, latestFiles, scoped, selectProfile, verdict, closedIssue, verifiedReference } from './model.mjs';
 import { discover } from './adapters.mjs';
 import { render, payloadPath } from './render.mjs';
 
@@ -33,7 +33,7 @@ function budgetFiles(files) {
   let total=0;
   const dirs=new Set();
   for(const [name,buf] of files) {
-    portable(name);
+    packagePath(name);
     let dir=path.posix.dirname(name);
     while(dir!=='.') { dirs.add(dir); dir=path.posix.dirname(dir); }
     need(buf.length <= (name===ledgerPath||name==='manifest.json'?limits.json:limits.file),'size_or_type','Generated file exceeds its limit.');
@@ -52,12 +52,17 @@ export async function readPackage(folder) {
   const root=await safeExisting(folder,true);
   const names=await tree(root);
   const header=await bounded(path.join(root,'manifest.json'),limits.json), m=parse(header);
-  need(['1.0','1.1'].includes(m?.formatVersion),'unsupported_version','Use a trusted reader for this format version.');
+  need(['1.0','1.1','1.2'].includes(m?.formatVersion),'unsupported_version','Use a trusted reader for this format version.');
   validate(m.formatVersion==='1.0'?'manifest-1.0':'manifest',m); safeFields(m);
   need(ident(m)===m.packageId,'manifest_integrity','Manifest identity does not match its contents.');
   need(m.parentId===(m.lineage.at(-1)??null) && new Set([...m.lineage,m.packageId]).size===m.lineage.length+1,'bad_lineage','Invalid checkpoint lineage.');
-  const entries=new Map(m.files.map(f=>[portable(f.path),f]));
-  const expected=[...docs,ledgerPath,...m.artifacts.filter(s=>s.storage==='included').map(payloadPath)].sort();
+  if(m.packageDirectory!==undefined) {
+    need(m.formatVersion==='1.2','invalid_schema','In-project placement requires format 1.2.');
+    portable(m.packageDirectory);
+    checkSourceBoundary(m.packageDirectory,m.artifacts);
+  }
+  const entries=new Map(m.files.map(f=>[packagePath(f.path),f]));
+  const expected=[...docs,ledgerPath,...(m.formatVersion==='1.2'?[attributesName]:[]),...m.artifacts.filter(s=>s.storage==='included').map(payloadPath)].sort();
   need(entries.size===m.files.length && canonical([...entries.keys()].sort())===canonical(expected) &&
     canonical(names)===canonical([...expected,'manifest.json'].sort()),'inventory_mismatch','Missing or unexpected package file.');
   need(m.files.reduce((sum,f)=>sum+f.bytes,header.length)<=limits.total,'package_limit','Inventory exceeds package size limit.');
@@ -70,10 +75,15 @@ export async function readPackage(folder) {
     files.set(rel,buf);
   }
   const records=parse(files.get(ledgerPath)); validate('ledger',records); safeFields(records);
+  if(m.formatVersion==='1.2') need(attributesBytes.equals(files.get(attributesName)),'invalid_attributes','Package Git attributes must match the fixed byte-preservation rule.');
+  else {
+    need(!records.some(r=>r.status==='resolved'),'invalid_schema','The resolved status requires format 1.2.');
+    for(const s of m.artifacts.filter(s=>s.type==='file')) portable(s.locator);
+  }
   checkGraph(records,m.artifacts);
   const declared=latestFiles(m.artifacts), sourceIds=new Set(m.artifacts.map(s=>s.id));
   for(const entry of m.sourceEnvironment.git.selectedPaths??[]) {
-    need(declared.has(portable(entry.path)),'broken_evidence','Git index observation lies outside the selected file inventory.');
+    need(declared.has(sourcePath(entry.path)),'broken_evidence','Git index observation lies outside the selected file inventory.');
   }
   for(const entry of m.sourceEnvironment.workspaceChecks??[]) need(sourceIds.has(entry.sourceId),'broken_evidence','Workspace observation has no source.');
   for(const s of m.artifacts) {
@@ -143,12 +153,32 @@ async function capture(root,s,level) {
   if(copy) inspectPayload(s.locator,buf);
   return {info:{...info,storage:copy?'included':'reference',sha256:sha(buf),bytes:buf.length,availability:'verified'},buf:copy?buf:undefined};
 }
+function checkSourceBoundary(directory,sources) {
+  const base=pathKey(directory);
+  for(const s of sources.filter(s=>s.type==='file')) {
+    const locator=pathKey(sourcePath(s.locator));
+    need(locator!==base && !locator.startsWith(base+'/'),'output_scope','A source points inside the package being created: '+s.id);
+  }
+}
+async function protectPackageAncestors(root,dir) {
+  for(let current=dir; within(root,current); current=path.dirname(current)) {
+    try {
+      await lstat(path.join(current,'START_HERE.md'));
+      await lstat(path.join(current,ledgerPath));
+      await lstat(path.join(current,'manifest.json'));
+      need(false,'output_scope','Choose a sibling of the existing handoff package.');
+    } catch(err) { if(err.code!=='ENOENT') throw err; }
+    if(current===root || path.dirname(current)===current) break;
+  }
+}
 export async function build(mode,opt) {
   need(opt.project && opt.brief && opt.out,'missing_option','Provide --project, --brief and --out.');
   const root=await safeExisting(opt.project,true), out=path.resolve(opt.out);
+  need(path.relative(root,out)!=='','output_scope','Use a new subdirectory such as handoff/ inside the project, or a separate destination.');
   portable(path.basename(out));
   await safeExisting(path.dirname(out),true);
-  need(!within(root,out),'output_scope','Select a new output directory outside the project.');
+  const packageDirectory=within(root,out)?portable(path.relative(root,out).split(path.sep).join('/')):null;
+  if(packageDirectory) await protectPackageAncestors(root,path.dirname(out));
   try { await lstat(out); need(false,'output_exists','Output already exists. Choose a new checkpoint directory.'); }
   catch(err) { if(err.code!=='ENOENT') throw err; }
   let raw=parse(await bounded(opt.brief,limits.json)); validate('brief',raw);
@@ -158,7 +188,8 @@ export async function build(mode,opt) {
   need(mode!=='update'||opt.parent,'missing_parent','Update requires --parent.');
   const parent=opt.parent?await readPackage(opt.parent):null, bases=await loadBases(opt.base);
   const profile=mode==='delegate'?'delegation':selectProfile(opt,brief,parent);
-  const level=opt.level??brief.level??(parent?'incremental':['full-migration','archival','cross-machine','cross-os'].includes(profile) || brief.sources.some(s=>s.required && s.clearance==='copy-reviewed')?'self-contained':'context-only');
+  const needsCopies=['full-migration','archival','cross-machine','cross-os'].includes(profile) || !packageDirectory && brief.sources.some(s=>s.required && s.clearance==='copy-reviewed');
+  const level=opt.level??brief.level??(parent?'incremental':needsCopies?'self-contained':'context-only');
   need(level!=='incremental' || parent,'missing_parent','Incremental transfer requires a parent package.');
   if(parent) {
     need(parent.m.project.id===brief.project.id,'wrong_project','Project IDs differ.');
@@ -167,6 +198,8 @@ export async function build(mode,opt) {
     for(const p of [parent,...bases.values()]) need(!within(p.root,out),'output_scope','Place new output outside existing packages.');
   }
   const records=append(parent?.records??[],brief.records);
+  for(const source of brief.sources) inspectSource(source);
+  if(packageDirectory) checkSourceBoundary(packageDirectory,[...(parent?.m.artifacts??[]),...brief.sources]);
   const selectedPaths=[...latestFiles([...(parent?.m.artifacts??[]),...brief.sources]).keys()];
   const sourceEnvironment=await discover(root,opt.adapter??'generic',opt.gitReviewed,mode==='delegate',selectedPaths);
   const artifacts=[], files=new Map();
@@ -220,20 +253,22 @@ export async function build(mode,opt) {
     }
   }
   const missing=[...new Set([...(parent?.m.missing??[]).filter(s=>s.includes('Redaction')), ...(canonical(brief)!==canonical(raw)?['Redaction removed credential-like text from authored fields.']:[]),
-    ...artifacts.filter(s=>['missing','reference'].includes(s.storage)).map(s=>s.id+' · '+s.storage+' · '+s.availability+' · '+s.note),
-    ...active(records).filter(r=>r.kind==='gap').map(r=>r.id+' · '+r.body)])];
-  const m={formatVersion:'1.1',project:brief.project,parentId:parent?.m.packageId??null,lineage:parent?[...parent.m.lineage,parent.m.packageId]:[],createdAt:new Date().toISOString(),
+    ...artifacts.filter(s=>s.storage==='missing' || s.storage==='reference' && (['unavailable','permission-dependent','unverified'].includes(s.availability) || s.type==='file' && (!verifiedReference(s) || level==='self-contained'))).map(s=>s.id+' · '+s.storage+' · '+s.availability+' · '+s.note),
+    ...active(records).filter(r=>r.kind==='gap' && !closedIssue(r)).map(r=>r.id+' · '+r.body)])];
+  const m={formatVersion:'1.2',...(packageDirectory?{packageDirectory}:{}),project:brief.project,parentId:parent?.m.packageId??null,lineage:parent?[...parent.m.lineage,parent.m.packageId]:[],createdAt:new Date().toISOString(),
     sourceEnvironment,profile,level,scope:brief.scope,artifacts,missing,entryPoints:docs,compatibility:['UTF-8 Markdown and JSON','SHA-256','Reader 1.x with support for the declared format version'],contextBudget:Number(opt.budget??900)};
   Object.assign(m,quality(m,records));
   m.validation=verdict(m.coverage); m.checkpoint=checkpoint(m,records);
   need(Number.isInteger(m.contextBudget) && m.contextBudget>=160 && m.contextBudget<=32000,'invalid_budget','Budget must be an integer from 160 to 32000.');
   for(const [rel,buf] of render(m,records)) files.set(rel,buf);
   files.set(ledgerPath,Buffer.from(json(records)));
+  files.set(attributesName,attributesBytes);
   m.files=[...files].map(([name,buf])=>({path:name,sha256:sha(buf),bytes:buf.length})).sort((a,b)=>a.path<b.path?-1:1);
   m.packageId=ident(m); validate('manifest',m); safeFields(m); checkLinks(files);
   files.set('manifest.json',Buffer.from(json(m))); budgetFiles(files);
   if(!opt.dryRun) await publish(out,files);
-  return {out,dryRun:!!opt.dryRun,packageId:m.packageId,checkpoint:m.checkpoint,readiness:m.validation,profile,level,missing};
+  const blockingChecks=m.coverage.filter(c=>c.outcome==='blocked');
+  return {out,dryRun:!!opt.dryRun,packageId:m.packageId,checkpoint:m.checkpoint,readiness:m.validation,profile,level,missing,blockingChecks};
 }
 async function publish(out,files) {
   const lock=out+'.handoff-lock';

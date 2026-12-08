@@ -22,13 +22,15 @@ Start from the user's project boundary, intended receiver, next responsibility a
 
 1. Establish the boundary and what the receiver must accomplish. Inventory accessible primary sources, prior packages and relevant user-provided decisions. Inspect project state. Record inaccessible sources, including missing conversation history.
 2. Reconcile the evidence. Keep user requirements alongside observed implementation and open a conflict when they differ. Preserve a rejected approach, its reason and reconsideration conditions. Distinguish approval, implementation and verification. Capture creative originals where the transfer is authorized.
-3. Prepare the reviewed brief using [the workflow and field examples](references/workflows.md). Classify each source, justify copying it and select the smallest sufficient profile and level. Scope any delegated brief to the task. Use an external destination for the package and working brief.
+3. Prepare the reviewed brief using [the workflow and field examples](references/workflows.md). Classify each source, justify copying it and select the smallest sufficient profile and level. For a same-folder handoff, work from the original project, use a new `handoff/` subdirectory for the package, and keep the working brief in scratch space. Use an external package destination when project writes were not requested.
 4. Run the trusted helper with an argument array or quoted paths. Resolve the script relative to this skill. Start with its dry run, inspect warnings and coverage, publish to a new directory and read the transfer report. Export alone grants no authority to modify the project, commit, push, deploy, install, send data or start an agent.
 
 ```text
 node <skill>/scripts/handoff.mjs export --project <source> --brief <reviewed.json> --out <new-package> --dry-run
 node <skill>/scripts/handoff.mjs export --project <source> --brief <reviewed.json> --out <new-package>
 ```
+
+For a receiver who shares the repository, keep required project files marked required. Use file references for originals already there, including explicitly selected project guidance under `.ai/` and `.claude/`. Import with `--project` to verify those bytes. Record a settled merge as a conflict with `status: resolved` and cite the resolution. Leave unresolved conflicts open. A package-local Git attributes file is generated automatically.
 
 ## Receive or audit
 

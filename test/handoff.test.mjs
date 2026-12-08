@@ -102,7 +102,7 @@ test('dry-run, output boundary, two writers and immutable destination',async t=>
   const w=await work(t); const original=await fs.readdir(w.project);
   await build('export',{...w.opts,dryRun:true});
   await assert.rejects(fs.stat(w.out),{code:'ENOENT'}); assert.deepEqual(await fs.readdir(w.project),original);
-  await assert.rejects(build('export',{...w.opts,out:path.join(w.project,'unsafe')}),label('output_scope'));
+  await assert.rejects(build('export',{...w.opts,out:w.project}),label('output_scope'));
   const attempts=await Promise.allSettled([build('export',w.opts),build('export',w.opts)]);
   assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1); await readPackage(w.out);
   await assert.rejects(build('export',w.opts),label('output_exists'));
@@ -250,7 +250,7 @@ test('frozen distribution packages validate and 1.0 upgrades with its original i
   assert.equal(compact(old.m,old.records),old.files.get('COMPACT.md').toString());
   const upgraded=await child(w,parent,'upgrade',{});
   const current=await readPackage(upgraded);
-  assert.equal(current.m.formatVersion,'1.1'); assert.equal(current.m.parentId,old.m.packageId);
+  assert.equal(current.m.formatVersion,'1.2'); assert.equal(current.m.parentId,old.m.packageId);
   assert.deepEqual(current.records,old.records);
 });
 test('historical snapshots flag unnoticed edits and accept a newly identified file version',async t=>{
@@ -330,4 +330,100 @@ test('all seven modes work from an installed copy without authoring repository a
   await w.save({...w.data,records:[],sources:[]});
   await invoke('UPDATE',...opts,'--parent',first,'--out',second);
   assert.equal((await invoke('COMPARE','--left',first,'--right',second)).lineage,'descendant');
+});
+
+test('in-repo handoff survives publishing and a CRLF checkout while real Git changes still block',async t=>{
+  const w=await work(t,'manuscript');
+  const out=path.join(w.project,'handoff'), clone=path.join(w.tmp,'checkout');
+  const git=async (root,...args)=>(await run('git',['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','-c','core.hooksPath=','-C',root,...args])).stdout.trim();
+  await git(w.project,'init','--quiet','-b','main');
+  await git(w.project,'config','core.autocrlf','true');
+  // The source itself has a stable checkout policy. Generated package bytes need their own rule.
+  await fs.writeFile(path.join(w.project,'.gitattributes'),'*.md -text\n*.txt -text\n*.json text eol=crlf\n');
+  await fs.mkdir(path.join(w.project,'.ai'));
+  await fs.mkdir(path.join(w.project,'.claude'));
+  await fs.writeFile(path.join(w.project,'.ai','plan.md'),'Delivery plan\n');
+  await fs.writeFile(path.join(w.project,'.claude','rules.md'),'Project conventions\n');
+  const original=w.data.sources[0];
+  for(const [id,locator] of [['E-plan','.ai/plan.md'],['E-rules','.claude/rules.md']]) {
+    w.data.sources.push({...original,id,locator,clearance:'reference',required:true});
+  }
+  w.data.records.push({id:'X-merge',kind:'conflict',title:'Editorial merge',body:'The editors selected the second proof.',basis:'observed',status:'resolved',sources:['E-editor']});
+  await w.save();
+  await git(w.project,'add','--','.');
+  await git(w.project,'commit','--quiet','-m','Fixture sources');
+  const originalHead=await git(w.project,'rev-parse','HEAD');
+  const cliArgs=[cli,'export','--project','.','--brief',w.brief,'--out','handoff','--git-reviewed'];
+  const preview=JSON.parse((await run(process.execPath,[...cliArgs,'--dry-run'],{cwd:w.project})).stdout);
+  assert.deepEqual(preview.blockingChecks,[]);
+  const standalone=await build('export',{...w.opts,out,dryRun:true,level:'self-contained'});
+  assert.equal(standalone.readiness,'BLOCKED');
+  assert.deepEqual(standalone.blockingChecks.find(c=>c.dimension==='artifact completeness').evidence,['E-plan','E-rules']);
+  await assert.rejects(fs.stat(out),{code:'ENOENT'});
+  const made=JSON.parse((await run(process.execPath,cliArgs,{cwd:w.project})).stdout);
+  const pkg=await readPackage(out);
+  assert.equal(made.level,'context-only');
+  assert.equal(made.readiness,'READY_WITH_LIMITATIONS');
+  assert.equal(pkg.m.packageDirectory,'handoff');
+  assert.equal(pkg.m.sourceEnvironment.git.head,originalHead);
+  assert.equal(pkg.m.sourceEnvironment.git.selectedPaths.length,w.data.sources.length);
+  assert.ok(pkg.m.artifacts.every(s=>s.storage==='reference' && s.required && s.sha256));
+  assert.deepEqual(pkg.m.missing.filter(v=>/E-plan|E-rules/u.test(v)),[]);
+  assert.equal((await receive({package:out})).readiness,'BLOCKED');
+  const inspect=(root)=>receive({package:path.join(root,'handoff'),project:root,gitReviewed:true});
+  for(const phase of ['untracked','staged','committed']) {
+    if(phase==='staged') await git(w.project,'add','--','handoff');
+    if(phase==='committed') await git(w.project,'commit','--quiet','-m','Publish handoff');
+    const report=await inspect(w.project);
+    assert.equal(report.canResume,true,phase+' '+report.firstAction);
+    assert.equal(report.checks.find(c=>c.dimension==='source E-plan').outcome,'pass');
+    assert.equal(report.checks.find(c=>c.dimension==='repository checkpoint').outcome,'pass');
+  }
+  await run('git',['clone','--quiet','--no-local','-c','core.autocrlf=true',w.project,clone]);
+  assert.equal((await readPackage(path.join(clone,'handoff'))).m.packageId,made.packageId);
+  assert.equal((await inspect(clone)).canResume,true);
+  assert.match(await git(clone,'check-attr','text','--','handoff/records/ledger.json'),/text: unset$/);
+  await fs.writeFile(path.join(clone,'unrelated.txt'),'real change\n');
+  assert.equal((await inspect(clone)).readiness,'BLOCKED');
+  await git(clone,'add','--','unrelated.txt'); await git(clone,'commit','--quiet','-m','Real project work');
+  assert.equal((await inspect(clone)).checks.find(c=>c.dimension==='repository checkpoint').outcome,'blocked');
+  await fs.writeFile(path.join(clone,'.ai','plan.md'),'Changed guidance\n');
+  assert.equal((await inspect(clone)).checks.find(c=>c.dimension==='source E-plan').outcome,'blocked');
+});
+
+test('closed conflicts retain their evidence while open conflicts and missing required files block',async t=>{
+  const w=await work(t);
+  const conflict={id:'X-merge',kind:'conflict',title:'Merge disagreement',body:'Two choices recorded.',basis:'observed',status:'pending',sources:['E-editor']};
+  w.data.records.push(conflict);
+  await w.save(); const first=await build('export',{...w.opts,level:'context-only'});
+  assert.equal(first.readiness,'BLOCKED');
+  const resolution={...conflict,id:'X-settled',topic:'X-merge',supersedes:['X-merge'],status:'resolved',body:'Editor approved the second proof.'};
+  const fixed=await child(w,w.out,'fixed',{records:[resolution]},{level:'context-only'});
+  assert.notEqual((await readPackage(fixed)).m.validation,'BLOCKED');
+  assert.deepEqual((await compare(w.out,fixed)).unresolved.filter(id=>id.startsWith('X-')),[]);
+  await fs.unlink(path.join(w.project,'editor.md'));
+  assert.equal((await receive({project:w.project,package:fixed})).readiness,'BLOCKED');
+  await w.save({...w.data,records:[resolution].map(r=>({...r,supersedes:[],basis:'unknown',sources:[]}))});
+  await assert.rejects(build('export',{...w.opts,out:path.join(w.tmp,'unsupported-resolution')}),label('missing_resolution'));
+});
+
+test('in-project placement protects project metadata, existing packages, and output sources',async t=>{
+  const w=await work(t),out=path.join(w.project,'handoff');
+  await fs.mkdir(path.join(w.project,'.git'));
+  await assert.rejects(build('export',{...w.opts,out:path.join(w.project,'.git','handoff')}),label('unsafe_path'));
+  for(const locator of ['.ai/../notes.md','.claude/.env','.git/config','.claude/sessions/log.md','.ai/credentials.json']) {
+    await w.save({...w.data,sources:[{...w.data.sources[0],locator}]});
+    await assert.rejects(build('export',{...w.opts,out}),e=>['unsafe_path','sensitive_file'].includes(e.label));
+  }
+  await w.save({...w.data,sources:[{...w.data.sources[0],locator:'handoff/WORK.md'}]});
+  await assert.rejects(build('export',{...w.opts,out}),label('output_scope'));
+  await w.save(); await build('export',{...w.opts,out});
+  await assert.rejects(build('export',{...w.opts,out:path.join(out,'nested')}),label('output_scope'));
+  await assert.rejects(build('export',{...w.opts,out}),label('output_exists'));
+  const modified=Buffer.from('*.md text\n'), manifest=path.join(out,'manifest.json');
+  const m=JSON.parse(await fs.readFile(manifest));
+  Object.assign(m.files.find(f=>f.path==='.gitattributes'),{sha256:sha(modified),bytes:modified.length});
+  delete m.packageId; m.packageId=fingerprint(m);
+  await fs.writeFile(manifest,json(m)); await fs.writeFile(path.join(out,'.gitattributes'),modified);
+  await assert.rejects(readPackage(out),label('invalid_attributes'));
 });

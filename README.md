@@ -29,6 +29,8 @@ In the **Night Ferry** project, a new designer is asked to finish an accessible 
 
 For a browser-only assistant, paste `COMPACT.md` and attach the specific evidence it cites. The recipient can use the material without the original conversation, the author’s model, or the skill installed.
 
+**Handing off the same repository?** Export directly to a new `handoff/` directory inside it. A context-only package points to the files your teammate already has, and import checks those files against their recorded hashes. The generated package can be committed and checked out with Git. [Same-repository walkthrough](universal-project-handoff/references/workflows.md#keep-the-handoff-in-the-same-repository)
+
 ## Explore by project type
 
 | Example | What to look for |
@@ -88,6 +90,6 @@ Open `my-first-handoff/START_HERE.md`. Expect `READY_WITH_LIMITATIONS`. A castin
 
 ## Verification and further reading
 
-The 33-test suite covers all seven modes, package integrity, and checkpoint recovery. Run `node --test` from the checkout. The [evaluation and compatibility matrix](docs/evaluation.md#compatibility-matrix) records the Windows CLI tests, the independent Codex handoffs, and a text-only Gemma trial. Checksums establish file consistency. Review sensitive material and confirm the sender before relying on a package. [Security and privacy](universal-project-handoff/references/security.md)
+The 36-test suite covers all seven modes, package integrity, checkpoint recovery, and committing a handoff inside its own project. Run `node --test` from the checkout. The [evaluation and compatibility matrix](docs/evaluation.md#compatibility-matrix) records the Windows CLI tests, the independent Codex handoffs, and a text-only Gemma trial. Checksums establish file consistency. Review sensitive material and confirm the sender before relying on a package. [Security and privacy](universal-project-handoff/references/security.md)
 
 [Workflow guide](universal-project-handoff/references/workflows.md) · [Package format and schemas](universal-project-handoff/references/format.md) · [Skill instructions](universal-project-handoff/SKILL.md) · [MIT license](LICENSE)

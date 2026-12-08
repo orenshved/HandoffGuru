@@ -38,6 +38,7 @@ export function checkGraph(records,sources) {
     }
   }
   for(const r of records) {
+    if(r.status==='resolved') need(r.kind==='conflict' && r.sources.length,'missing_resolution','A resolved conflict needs a source for its resolution: '+r.id);
     for (const id of r.sources) need(artifacts.has(id),'broken_evidence','Missing evidence ' + id);
     for (const id of r.links ?? []) need(rows.has(id),'broken_link','Missing linked record ' + id);
     for (const id of r.supersedes ?? []) {
@@ -85,6 +86,8 @@ export function selectProfile(options,brief,parent) {
   if(brief.records.some(r=>r.kind==='gap' && r.critical)) return 'emergency-recovery';
   return 'session-restart';
 }
+export const verifiedReference = s => s.type==='file' && s.storage==='reference' && s.availability==='verified' && !!s.sha256;
+export const closedIssue = r => ['completed','verified','resolved'].includes(r.status);
 export function assess(m,records) {
   const current=active(records), checks=[];
   function push(dimension,outcome,mandatory,evidence,detail) { checks.push({dimension,outcome,mandatory,evidence,detail}); }
@@ -101,13 +104,18 @@ export function assess(m,records) {
   }
   const absent=m.artifacts.filter(s=>s.storage==='missing' || ['permission-dependent','unavailable','unverified'].includes(s.availability) || (s.type==='file' && s.storage==='reference'));
   const linked=new Set(records.flatMap(r=>r.sources)), live=new Set(current.flatMap(r=>r.sources));
-  push('artifact completeness',absent.some(s=>s.required && (!linked.has(s.id)||live.has(s.id)))?'blocked':absent.length?'limited':'pass',true,absent.map(s=>s.id),absent.length?'Referenced material needs a destination availability check.':'Selected material accounted for.');
+  const sharedReference=s=>m.formatVersion==='1.2' && m.level!=='self-contained' && verifiedReference(s);
+  const missingRequired=absent.filter(s=>s.required && (!linked.has(s.id)||live.has(s.id)) && !sharedReference(s));
+  const blockedSources=m.formatVersion==='1.2' && missingRequired.length>0;
+  push('artifact completeness',missingRequired.length?'blocked':absent.length?'limited':'pass',true,(blockedSources?missingRequired:absent).map(s=>s.id),
+    blockedSources?'Required evidence is unavailable, unverified, or absent from a requested self-contained transfer.':absent.length?'Referenced material needs a destination availability check.':'Selected material accounted for.');
   const noProof=current.filter(r=>!r.sources.length || ['unverified','agent-claim','unknown','inferred'].includes(r.basis));
   push('provenance',noProof.length?'limited':'pass',true,noProof.map(r=>r.id),'Check source locators and distinguish observation from inference.');
   const clashes=[...topics(records).values()].filter(ids=>ids.length>1).flat();
-  const issues=current.filter(r=>['conflict','gap','risk'].includes(r.kind) && !['completed','verified'].includes(r.status) || r.status==='blocked' ||
+  const issues=current.filter(r=>['conflict','gap','risk'].includes(r.kind) && !closedIssue(r) || r.status==='blocked' ||
     r.critical && (r.decision?.approval==='pending' || r.kind==='requirement' && r.status==='pending'));
   const discrepancyDetail=clashes.length?'Competing revisions are active on the same topic. Reconcile their evidence.':
+    m.formatVersion==='1.2' && issues.some(r=>r.kind==='conflict')?'Reconcile open conflicts. For an already settled conflict, record a resolved revision with evidence and supersede the open record.':
     issues.length?'Open '+[...new Set(issues.map(r=>r.kind))].join(', ')+' records. Check their impact on the next task.':'No unresolved discrepancy recorded.';
   push('discrepancies',clashes.length || issues.some(r=>r.critical || r.kind==='conflict')?'blocked':issues.length?'limited':'pass',true,[...new Set([...clashes,...issues.map(r=>r.id)])],discrepancyDetail);
   const pending=current.filter(r=>r.operation?.consequential && r.operation.transfer!=='completed');
